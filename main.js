@@ -1,22 +1,27 @@
-// const fs = require("fs");
+const path = require("path");
 const { app, BrowserWindow, ipcMain } = require("electron");
 const { exiftool } = require("exiftool-vendored");
 
 app.on("ready", () => {
   const mainWindow = new BrowserWindow({
-    width: 500,
-    height: 500,
-    webPreferences: { nodeIntegration: true, contextIsolation: false }
+    width: 800,
+    height: 800,
+    webPreferences: {
+      nodeIntegration: false,
+      contextIsolation: true,
+      preload: path.join(__dirname, "preload.js")
+    }
   });
 
-  mainWindow.loadFile("./index.html");
+  mainWindow.webContents.openDevTools();
+  mainWindow.loadFile("./main.html");
 });
 
 ipcMain.on("img:upload", async (event, payload) => {
   console.log(payload);
-  const img = payload.filePath;
+  const img = payload;
   const tags = await exiftool.read(img);
-  console.log(tags)
+  console.log(tags);
   for (const tag in tags) {
     console.log(tag + ": " + tags[tag]);
   }
