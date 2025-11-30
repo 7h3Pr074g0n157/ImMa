@@ -7,6 +7,7 @@ function mainRenderer() {
 
   input.addEventListener("change", inputFieldHandler);
   setDragAndDrop(figure);
+  payloadHandler();
 }
 
 function dropHandler(event) {
@@ -25,8 +26,6 @@ function inputFieldHandler(event) {
 
   window.ctx.sendToMain(path);
   buildImage(path);
-  const data = window.ctx.msgFromMain("inputFieldHandler");
-  console.log("rend", data);
 }
 
 function buildImage(src) {
@@ -34,6 +33,14 @@ function buildImage(src) {
   const img = document.createElement("img");
   img.src = src;
   figure.appendChild(img);
+}
+
+function buildlistItems(datas) {
+  for (const data in datas) {
+    const li = document.createElement("li");
+    li.textContent = data + ": " + datas[data];
+    tagList.appendChild(li);
+  }
 }
 
 function setDragAndDrop() {
@@ -48,9 +55,17 @@ function preventDefaults(event) {
   event.stopPropagation();
 }
 
-// function creatTagEntries(key, value) {
-//   const li = document.createElement("li");
-//   li.classList = "tag";
-//   li.textContent = key + ": " + value;
-//   return li;
-// }
+function payloadHandler() {
+  getPayloadHandler().then((data) => {
+    buildlistItems(data);
+  });
+  // const data = getPayloadHandler();
+  // console.log(data);
+  async function getPayloadHandler(params) {
+    const payload = await window.ctx.msgFromMain("inputFieldHandler");
+    // return new Promise((resolved) => {
+    //   resolved(payload);
+    // });
+    return payload;
+  }
+}

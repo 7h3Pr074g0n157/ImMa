@@ -8,18 +8,12 @@ const ctx = {
     ipcRenderer.send("img:upload", data);
   },
   msgFromMain: (ev) => {
-    // console.log(ev);
-    let msg = {};
-    ipcRenderer.on("tags:investigated", (event, data) => {
-      msg = {
-        ev: ev,
-        event: event,
-        data: data
-      };
-      return msg;
+    return new Promise((resolved) => {
+      ipcRenderer.on("tags:investigated", (event, data) => {
+        resolved(data);
+      });
     });
-    console.log("pre", msg);
-    return msg;
+    // console.log("pre", msg);
   }
 };
 
